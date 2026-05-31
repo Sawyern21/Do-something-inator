@@ -1,0 +1,35 @@
+    .location-group {
+        margin-bottom: 20px;
+    }
+    .location-header {
+        font-size: 1.5em;
+        text-transform: capitalize;
+        border-bottom: 2px solid #ccc;
+        margin-bottom: 10px;
+        padding-bottom: 5px;
+    }
+    .activity-list {
+        list-style-type: none;
+        padding-left: 0;
+    }
+    .activity-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px;
+        background-color: #f9f9f9;
+        margin-bottom: 5px;
+        border-radius: 4px;
+    }
+    .delete-btn {
+        background-color: #ff4d4d;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        padding: 2px 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    .delete-btn:hover {
+        background-color: #cc0000;
+    }

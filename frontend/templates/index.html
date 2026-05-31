@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Do Something-inator</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="{{ url_for('static', filename='main.js') }}" defer></script>
+</head>
+<body>
+    <label for="userLocation">Enter Your Location</label>
+    <input type="text" id="userLocation" placeholder="leave blank for anywhere">
+
+    <button id="suggestActivity" class="action-btn">Suggest Activity</button>
+    <div id="activityResult" class="action-display"></div>
+
+    <button id="showActivities" class="action-btn">Show Saved Activities</button>
+    <div id="showResult" class="action-display"></div>
+</body>
+</html>

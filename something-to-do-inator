@@ -1,0 +1,160 @@
+user visits website
+enter user information
+    name
+    location
+    distance radius of possible activities
+button called "im bored"
+pressing button will ping ai, will look for something  to do
+    a. could be food, a dog park, something so small like gaderning club, something crazy
+    like hike mt hood, just something to do
+    b. this will be stored in a database of "activities"
+    c. database will ensure no duplicates.
+button called "activities so far", used to view previous activities.
+
+
+MOTIVATION OF PROJECT: -Probably wont be implemented as it is something dependent on things like os, desktop managager, etc
+the end goal of this project is to have it create an api I can access through my niri
+desktop manager, a cool kinda "heads up display" that changes once per day, and can 
+provide me with thought provoking - but sometimes just timekilling - engagement when I look
+at my desktop.
+
+
+
+techstack:
+docker compose - use to get the website up and running, portability etc. kinda self explanatory. 
+flask - for backend, self explanatory
+javascript/ajax - have the display activities button be rendered with ajax, javascript can be inhernetly used for formatting?
+mongodb - store previous activiites
+REST/API -
+    /api/activity (POST): Accept user input and trigger the AI to generate a suggestion.
+
+    /api/history (GET): Retrieve the list of past activities from MongoDB.
+
+    /api/daily (GET): A dedicated endpoint for your Niri script to poll (returns the latest/active suggestion).
+
+
+
+BUILD DOCUMENTATION: (not meant to be helpful)
+    messy, more of a thought process tracker than anything
+    This section documents the build process with important - or irrelevent - notes of mines.
+
+    AI Usage:
+        AI help me define file structure for the project, and I tweaked it to focus more on seperation of concerns
+        outline proper data flow for mongoDB
+
+    Working on setting up documentation, use comments and notes and stuff to say what each file is for, define data flow in that specific file before writing any code.
+    
+    I'm starting with the backend. First thing to write is app.py. Just get a very simple page up and running first.
+
+    created requirements.txt, each folder will have one. Will add as I go.
+
+    set base directory in app.py, thus I can use the templates folder in frontend and such without running into bad pathing issues
+
+    app.py is now set up to be a super duper basic webpage. Nothing fancy. Now, I'm going to work on chat.py
+        chat.py will need to have test cases. The first one I can think of is writing a test case for making sure that the 
+        AI is outputting a json file in the right format.
+
+    BEGIN THE RABBITHOLE OF AI HALLUCINATION!!!
+        looking into Retrieval Augmented Generation (RAG)
+        using ai to research ai... -_-
+
+        decided to use RAG
+        prospective apis to use for getting locations:
+            google places API (new) - has up to $200 free credit, should be enough for project. google api might look good on resume or smthn 
+            mapbox API - AWS api (might look good), but seems to act more like a map, as in how to get places and stuff. Idk about cost
+            Foursquare Places API - looks good, under 10000 pings and its free (nice). 
+            nomination - completely free, open source, must adhere to guidlines (community resource)
+            overpass API - similar to nomination, seems like its better at the "interest" part of POI
+
+    
+    BANG heres what were doing:
+    Overpass API is an open source api that works with maps and can be queried with paramters like "muesem" and return museums. Pretty cool.
+    
+    It can also be used inside a docker container - super cool - within a reasonable area to make sure the datasize isnt just disgustingly large. I'm changing the paramaters of the project to only work inside of euegene oregon, but it could easily be changed if I had more compute or money.
+
+    Also, I'm going to cache results in the mongoDB that don't get used, thus saving compute on the Overpass API once results start to 
+    build up.
+
+    So now I just need to figure out how to get overpass up and running in Docker, and start querrying for testing purposes. 
+        problem- Locally hosting the overpass API with just the state of oregon requires ~40 GB of data. I dont think Niel would like to download 40 gb...
+
+    Great, API is figured out, but thats just half the battle. I need to also run a small LLM locally that can "sift" through the returned places suggestions and choose one that's not just random, but semi relevant based on certain factors (TBD).
+
+met with neil, It doesn't make sense to host the docker, I'll be using the online api and use a chatbot to turn natural language into querry parameters.
+
+workflow
+user-> enter want -> flask -> process -> llm (requires prompt for api request)?-> overpass api -> json -> MongoDB (check for duplicates)-> llm -> natural language -> user
+
+using unittest.mock to emulate Overpass API, since I cant ping it infinetly becaues its a public resource
+
+just got opAPI.py to work, returned a json of data from restaraunts in eugene.
+Now I need to work on chat.py
+     
+chat.py will have 2 functions, (1) natural language -> valid "activity" to be used for querying. (2) json data -> natural language.
+
+    step1: figure out what ollama even is
+    step2: gotta make a sanitizer function to make sure llm doent hallucinate a tag that doesn't exists
+
+okay, this comment is 5 hours later than the previous one.
+I have fiddled with ollama for a long time, my main issue was making it portable.
+I have decided to add a setup step when creating the ollama image, the client must use a command to inject the ollama installation with a model: 
+
+
+* current command for model: 
+* docker exec -it testingOllama ollama run llama3:8b
+this is deprecated in favor of another way
+
+lets go, I just created a proof of concept test suite for ollama, and it can actually pretty consistently output decent key=value OSM tags for the opAPI.py file to take in. This took so long and so much troubleshooting to set up. It wasn't even programming it was just docker. 
+    It's also really cool to have my own llm, Ill call him jarvis from now on.
+
+    also, according to ai (yes this is not a phrase I like using) it would likely be able to generate better - more likely to be real - key=value pairs if it has access to the locational data when it is digesting the natural language -> querries. Will try to take this into account.
+
+2 days later: 
+    I'm not using opAPI anymore. Overpass works from a volunteer built key:value system. Because it is volunteer built, there are no set
+    rules of what keys and values should be, they can be anything. While it's true that there are community respected "standards" they are inconsistent and change completely based on some locations. Not possibel to reliably predict with an LLM from natural language. 
+
+    Thus, I am pivoting to having the LLM itself create fairly general tasks based on a location, like visit a mall, go the beach, visit a museum nearby, ect. If I was deploying this large scale, I would use a more reliable costly api like googles places api or something, but I'm not going to spend money on this project. 
+
+
+okay, just fully implemented mongodb to add, and remove activities from different locations, wasnt too bad, but I did spend a good 2 hours trying to make it so if you delete an activity from a location and its the last activity (so that the location now has 0 activtities), the location is removed from the db and UI. 
+
+work on api
+
+Create (Add an Activity)
+    HTTP Method: POST
+
+    Endpoint: /api/activities
+
+    Request Body (JSON):
+
+Read (Fetch All Saved Data)
+HTTP Method: GET
+
+    Endpoint: /api/activities
+
+    Request Body: None
+
+    Success Response (200 OK):
+
+Update (Move an Activity to a New Location)
+    HTTP Method: PUT
+
+    Endpoint: /api/activities
+
+    Request Body (JSON):
+
+Delete (Remove an Activity)
+HTTP Method: DELETE
+
+Endpoint: /api/activities
+
+Request Body (JSON):
+
+
+refactored the app.py to include API. I wish I had done this from the start, I just was trying to get a prototype running. It would have been easier to simply do it from the start, but whatever
+
+current run process:
+cd MVP-do-something
+docker compoes up --build
+docker exec -it OllamaMVP ollama create my-activity-model -f /root/Modelfile
+    -this downloads 4 gigs onto client system to run local ai.

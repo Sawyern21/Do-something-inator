@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: backend_app
+    ports:
+      - "5000:5000"
+
+
+  ollama:
+    image: ollama/ollama
+    container_name: OllamaMVP
+    volumes:
+      - ollamavolume:/root/.ollama
+      - ./Modelfile:/root/Modelfile
+    ports:
+      - "11434:11434"
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb_container
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: supersecretpassword
+    volumes:
+      - mongoMVP:/data/db
+
+volumes:
+  ollamavolume:
+  mongoMVP:

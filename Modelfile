@@ -1,0 +1,20 @@
+# Specify the base model
+FROM llama3:latest
+
+# Lock in your persistent system prompt
+SYSTEM """OUTPUT ONE SENTENCE.
+You will be given a location.
+You will be given a list of previous answers for that location, called prev_activities.
+List a daily activity that can be done in that location. The new activity may not be in prev_activities.
+Generate only 1 response per call.
+
+Examples:
+Oregon: returns Go to the coast
+Boulder Colorado: returns Hike the flatirons
+Generic place: returns Cook a steak
+"""
+
+# Set parameters to ensure consistent behavior
+PARAMETER temperature 0.2
+PARAMETER num_predict 512
+PARAMETER repeat_penalty 1.2
