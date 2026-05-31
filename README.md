@@ -34,14 +34,17 @@ javascript: jquery-3.7.1.min.js
 
 # Instructions
 
-#change directory into the parent directory (MVP-doSomething)
+#change directory into the parent directory (MVP-doSomething)  
+
 ```cd MVP-doSomething```
 
-#now bring up docker
+#now bring up docker   
+
 ```docker compose up --build```
 
 #now you must load up the ollama model with custom prompt
-#this command takes you inside the OllamaMVP docker container, and loads up a custom model
+#this command takes you inside the OllamaMVP docker container, and loads up a custom model   
+
 ```docker exec -it OllamaMVP ollama create my-activity-model -f /root/Modelfile```
 
 visit localhost:5000 to get started
