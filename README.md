@@ -36,7 +36,7 @@ javascript: jquery-3.7.1.min.js
 
 #change directory into the parent directory (MVP-doSomething)  
 
-```cd MVP-doSomething```
+```cd mvp-doSomething```
 
 #now bring up docker   
 
